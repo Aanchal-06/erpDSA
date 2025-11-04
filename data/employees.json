@@ -1,0 +1,59 @@
+{
+  "employees": [
+    {
+      "id": 101,
+      "name": "Aanchal Tamboli",
+      "department": "HR",
+      "designation": "HR Manager",
+      "salary": 55000,
+      "attendance": {
+        "days_present": 26,
+        "days_absent": 4
+      }
+    },
+    {
+      "id": 102,
+      "name": "Rahul Sharma",
+      "department": "Finance",
+      "designation": "Accountant",
+      "salary": 48000,
+      "attendance": {
+        "days_present": 28,
+        "days_absent": 2
+      }
+    },
+    {
+      "id": 103,
+      "name": "Priya Patel",
+      "department": "Inventory",
+      "designation": "Inventory Supervisor",
+      "salary": 47000,
+      "attendance": {
+        "days_present": 25,
+        "days_absent": 5
+      }
+    },
+    {
+      "id": 104,
+      "name": "Amit Verma",
+      "department": "Finance",
+      "designation": "Junior Analyst",
+      "salary": 42000,
+      "attendance": {
+        "days_present": 27,
+        "days_absent": 3
+      }
+    },
+    {
+      "id": 105,
+      "name": "Sneha Mehta",
+      "department": "HR",
+      "designation": "Recruiter",
+      "salary": 45000,
+      "attendance": {
+        "days_present": 29,
+        "days_absent": 1
+      }
+    }
+  ]
+}

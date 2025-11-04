@@ -1,0 +1,84 @@
+{
+  "inventory": [
+    {
+      "item_id": "INV001",
+      "item_name": "Cement Bags",
+      "category": "Building Material",
+      "quantity": 120,
+      "unit": "bags",
+      "supplier": "UltraCem Ltd.",
+      "unit_price": 350,
+      "last_restocked": "2025-10-20"
+    },
+    {
+      "item_id": "INV002",
+      "item_name": "Steel Rods (8mm)",
+      "category": "Construction Steel",
+      "quantity": 80,
+      "unit": "rods",
+      "supplier": "Tata Steel",
+      "unit_price": 650,
+      "last_restocked": "2025-09-28"
+    },
+    {
+      "item_id": "INV003",
+      "item_name": "Paint Buckets (White)",
+      "category": "Paint & Coating",
+      "quantity": 45,
+      "unit": "buckets",
+      "supplier": "Asian Paints",
+      "unit_price": 1200,
+      "last_restocked": "2025-10-05"
+    },
+    {
+      "item_id": "INV004",
+      "item_name": "PVC Pipes (10ft)",
+      "category": "Plumbing",
+      "quantity": 200,
+      "unit": "pipes",
+      "supplier": "Finolex Industries",
+      "unit_price": 300,
+      "last_restocked": "2025-09-30"
+    },
+    {
+      "item_id": "INV005",
+      "item_name": "Electrical Wires (100m)",
+      "category": "Electricals",
+      "quantity": 95,
+      "unit": "rolls",
+      "supplier": "Polycab Wires",
+      "unit_price": 850,
+      "last_restocked": "2025-10-18"
+    },
+    {
+      "item_id": "INV006",
+      "item_name": "Wooden Doors",
+      "category": "Carpentry",
+      "quantity": 25,
+      "unit": "pieces",
+      "supplier": "GreenPly Ltd.",
+      "unit_price": 3800,
+      "last_restocked": "2025-10-02"
+    },
+    {
+      "item_id": "INV007",
+      "item_name": "Ceramic Tiles (2x2ft)",
+      "category": "Flooring",
+      "quantity": 160,
+      "unit": "boxes",
+      "supplier": "Kajaria Ceramics",
+      "unit_price": 950,
+      "last_restocked": "2025-10-10"
+    },
+    {
+      "item_id": "INV008",
+      "item_name": "Nails (2-inch)",
+      "category": "Hardware",
+      "quantity": 5000,
+      "unit": "pieces",
+      "supplier": "Local Supplier - Pune Hardware",
+      "unit_price": 1.2,
+      "last_restocked": "2025-09-22"
+    }
+  ]
+}

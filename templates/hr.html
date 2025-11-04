@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Dashboard | ArchERP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="{{ url_for('static', filename='script.js') }}"></script>
+</head>
+<body>
+    <div class="navbar">
+        <h1>ArchERP</h1>
+        <nav>
+            <a href="{{ url_for('index') }}">Dashboard</a>
+            <a href="{{ url_for('hr_page') }}" class="active">HR</a>
+            <a href="{{ url_for('inventory_page') }}">Inventory</a>
+            <a href="{{ url_for('finance_page') }}">Finance</a>
+        </nav>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">Human Resources Dashboard</h2>
+        <table id="hrTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Position</th>
+                    <th>Salary (₹)</th>
+                </tr>
+            </thead>
+            <tbody id="hr-table-body">
+                <!-- Rows filled dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <footer>© 2025 ArchERP</footer>
+
+    <script>
+        fetch("{{ url_for('get_hr_data') }}")
+            .then(response => {
+                if (!response.ok) throw new Error("Network response was not ok");
+                return response.json();
+            })
+            .then(data => {
+                const tbody = document.getElementById("hr-table-body");
+                tbody.innerHTML = data.employees.map(emp => `
+                    <tr>
+                        <td>${emp.name}</td>
+                        <td>${emp.position}</td>
+                        <td>${emp.salary}</td>
+                    </tr>
+                `).join("");
+            })
+            .catch(error => {
+                console.error("Error loading HR data:", error);
+            });
+    </script>
+</body>
+</html>

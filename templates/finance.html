@@ -1,66 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finance Dashboard | ArchERP</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script defer src="{{ url_for('static', filename='script.js') }}"></script>
-</head>
-<body>
-    <!-- ===== Navigation Bar ===== -->
-    <div class="navbar">
-        <h1>ArchERP</h1>
-        <nav>
-            <a href="{{ url_for('index') }}">Dashboard</a>
-            <a href="{{ url_for('hr_page') }}">HR</a>
-            <a href="{{ url_for('inventory_page') }}">Inventory</a>
-            <a href="{{ url_for('finance_page') }}" class="active">Finance</a>
-        </nav>
-    </div>
+{% extends "base.html" %}
+{% block content %}
+<h2>Finance Management</h2>
+<form id="financeForm" class="data-form">
+  <input type="text" name="transaction_id" placeholder="Transaction ID" required />
+  <input type="text" name="employee_id" placeholder="Employee ID" required />
+  <input type="text" name="type" placeholder="Type" required />
+  <input type="number" name="amount" placeholder="Amount" step="0.01" min="0" required />
+  <input type="text" name="month" placeholder="Month" required />
+  <input type="text" name="status" placeholder="Status" required />
+  <div class="form-buttons">
+    <button type="submit" class="btn-primary">Add Transaction</button>
+    <button type="button" onclick="resetForm('financeForm')" class="btn-secondary">Reset</button>
+  </div>
+</form>
 
-    <!-- ===== Main Container ===== -->
-    <div class="container">
-        <h2 class="section-title">Finance Dashboard</h2>
-        <p>Total Budget: ₹<span id="budget" style="font-weight:bold;">Loading...</span></p>
-
-        <table id="financeTable">
-            <thead>
-                <tr>
-                    <th>Category</th>
-                    <th>Amount (₹)</th>
-                </tr>
-            </thead>
-            <tbody id="finance-table-body">
-                <!-- Rows dynamically added -->
-            </tbody>
-        </table>
-    </div>
-
-    <footer>© 2025 ArchERP</footer>
-
-    <!-- ===== Script ===== -->
-    <script>
-        fetch("{{ url_for('get_finance_data') }}")
-            .then(response => {
-                if (!response.ok) throw new Error("Failed to fetch finance data");
-                return response.json();
-            })
-            .then(data => {
-                document.getElementById('budget').textContent = data.budget.toLocaleString('en-IN');
-
-                const tbody = document.getElementById('finance-table-body');
-                tbody.innerHTML = data.expenses.map(exp => `
-                    <tr>
-                        <td>${exp.category}</td>
-                        <td>${exp.amount.toLocaleString('en-IN')}</td>
-                    </tr>
-                `).join('');
-            })
-            .catch(error => {
-                console.error("Error loading finance data:", error);
-                document.getElementById('budget').textContent = "Error loading data";
-            });
-    </script>
-</body>
-</html>
+<table id="financeTable" class="data-table">
+  <thead>
+    <tr>
+      <th>Transaction ID</th><th>Employee ID</th><th>Type</th><th>Amount</th><th>Month</th><th>Status</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+{% endblock %}

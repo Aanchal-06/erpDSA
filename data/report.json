@@ -1,0 +1,16 @@
+[
+  {
+    "report_id": "R001",
+    "timestamp": "2025-10-31T23:59:00",
+    "total_employees": 3,
+    "total_transactions": 3,
+    "total_amount": 205000
+  },
+  {
+    "report_id": "R002",
+    "timestamp": "2025-11-05T08:00:00",
+    "total_employees": 5,
+    "total_transactions": 7,
+    "total_amount": 300500
+  }
+]

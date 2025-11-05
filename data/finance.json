@@ -1,60 +1,26 @@
-{
-  "finance_records": [
-    {
-      "transaction_id": "TXN001",
-      "employee_id": 101,
-      "type": "Salary Payment",
-      "amount": 55000,
-      "month": "October",
-      "status": "Processed"
-    },
-    {
-      "transaction_id": "TXN002",
-      "employee_id": 102,
-      "type": "Salary Payment",
-      "amount": 48000,
-      "month": "October",
-      "status": "Processed"
-    },
-    {
-      "transaction_id": "TXN003",
-      "employee_id": 103,
-      "type": "Salary Payment",
-      "amount": 47000,
-      "month": "October",
-      "status": "Pending"
-    },
-    {
-      "transaction_id": "TXN004",
-      "employee_id": 104,
-      "type": "Reimbursement",
-      "amount": 2500,
-      "month": "October",
-      "status": "Processed"
-    },
-    {
-      "transaction_id": "TXN005",
-      "employee_id": 105,
-      "type": "Salary Payment",
-      "amount": 45000,
-      "month": "October",
-      "status": "Processed"
-    },
-    {
-      "transaction_id": "TXN006",
-      "employee_id": 102,
-      "type": "Office Supplies Expense",
-      "amount": 1800,
-      "month": "September",
-      "status": "Processed"
-    },
-    {
-      "transaction_id": "TXN007",
-      "employee_id": 101,
-      "type": "Travel Reimbursement",
-      "amount": 3200,
-      "month": "September",
-      "status": "Processed"
-    }
-  ]
-}
+[
+  {
+    "transaction_id": "T001",
+    "employee_id": "E001",
+    "type": "Salary",
+    "amount": 75000,
+    "month": "October",
+    "status": "Paid"
+  },
+  {
+    "transaction_id": "T002",
+    "employee_id": "E002",
+    "type": "Salary",
+    "amount": 68000,
+    "month": "October",
+    "status": "Paid"
+  },
+  {
+    "transaction_id": "T003",
+    "employee_id": "E003",
+    "type": "Salary",
+    "amount": 62000,
+    "month": "October",
+    "status": "Paid"
+  }
+]

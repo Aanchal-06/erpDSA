@@ -1,43 +1,201 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inventory | archERP</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <div class="navbar">
-    <h1>archERP</h1>
-    <nav>
-      <a href="{{ url_for('index') }}">Dashboard</a>
-      <a href="{{ url_for('inventory_page') }}" class="active">Inventory</a>
-      <a href="{{ url_for('hr_page') }}">HR</a>
-      <a href="{{ url_for('finance_page') }}">Finance</a>
-    </nav>
-  </div>
+{% extends "base.html" %}
+{% block content %}
+<main class="page-main">
 
-  <div class="container">
-    <h2 class="section-title">Inventory Management</h2>
+  <h2>Inventory Management</h2>
 
-    <table id="inventoryTable">
+  <section class="form-section">
+    <form id="productForm" class="dsa-form" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;">
+      <input type="text" name="item_id" placeholder="Product ID" required style="flex:1;" />
+      <input type="text" name="item_name" placeholder="Name" required style="flex:2;" />
+      <input type="text" name="category" placeholder="Category" required style="flex:1.5;" />
+      <input type="number" name="quantity" placeholder="Quantity" required min="0" style="flex:1;" />
+      <input type="number" name="unit_price" placeholder="Unit Price" required min="0" step="any" style="flex:1;" />
+      <input type="text" name="supplier" placeholder="Supplier" required style="flex:1.5;" />
+      <button type="submit" style="background:#2f3b8f;color:white;padding:0.7rem 1.5rem;border-radius:8px;">Add / Update</button>
+      <button type="button" id="resetBtn" style="background:#888;color:white;padding:0.7rem 1.5rem;border-radius:8px;">Reset</button>
+    </form>
+  </section>
+
+  <section class="form-section" style="margin-top:1rem;">
+    <input type="text" id="searchInput" placeholder="Search by Product ID" style="padding:0.5rem; width: 250px;" />
+    <button id="searchBtn" style="background:#2f3b8f;color:white;padding:0.5rem 1rem;border-radius:8px; margin-left:0.5rem;">Search</button>
+    <button id="clearSearchBtn" style="background:#888;color:white;padding:0.5rem 1rem;border-radius:8px; margin-left:0.5rem; display:none;">Clear Search</button>
+  </section>
+
+  <section class="table-section" style="margin-top:1rem;">
+    <table id="inventoryTable" class="data-table" style="width:100%; border-collapse: collapse;">
       <thead>
-        <tr>
-          <th>Item ID</th>
+        <tr style="background:#2f3b8f; color:#fff;">
+          <th>Product ID</th>
           <th>Name</th>
           <th>Category</th>
           <th>Quantity</th>
-          <th>Price (₹)</th>
+          <th>Unit Price (₹)</th>
+          <th>Supplier</th>
+          <th>Actions</th>
         </tr>
       </thead>
-      <tbody>
-        <!-- Filled dynamically -->
-      </tbody>
+      <tbody></tbody>
     </table>
-  </div>
+  </section>
 
-  <footer>© 2025 archERP</footer>
+</main>
 
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
-</body>
-</html>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const productForm = document.getElementById("productForm");
+  const inventoryTableBody = document.querySelector("#inventoryTable tbody");
+  const searchInput = document.getElementById("searchInput");
+  const searchBtn = document.getElementById("searchBtn");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  function createRow(prod) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${prod.item_id}</td>
+      <td>${prod.item_name}</td>
+      <td>${prod.category}</td>
+      <td>${prod.quantity}</td>
+      <td>${prod.unit_price}</td>
+      <td>${prod.supplier}</td>
+      <td>
+        <button class="editBtn" data-id="${prod.item_id}">Edit</button>
+        <button class="deleteBtn" data-id="${prod.item_id}">Delete</button>
+      </td>
+    `;
+    return tr;
+  }
+
+  function loadProducts(filteredList = null) {
+    fetch("/api/inventory")
+      .then(res => res.json())
+      .then(data => {
+        inventoryTableBody.innerHTML = '';
+        let list = filteredList || data;
+        if (!list || list.length === 0) {
+          inventoryTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No products found.</td></tr>';
+          return;
+        }
+        list.forEach(prod => inventoryTableBody.appendChild(createRow(prod)));
+        attachRowBtnEvents();
+      });
+  }
+
+  function attachRowBtnEvents() {
+    inventoryTableBody.querySelectorAll(".editBtn").forEach(btn => {
+      btn.onclick = e => {
+        const id = e.target.dataset.id;
+        fetch(`/api/inventory`)
+          .then(res => res.json())
+          .then(data => {
+            const prod = data.find(x => x.item_id === id);
+            if (prod) {
+              productForm.item_id.value = prod.item_id;
+              productForm.item_name.value = prod.item_name;
+              productForm.category.value = prod.category;
+              productForm.quantity.value = prod.quantity;
+              productForm.unit_price.value = prod.unit_price;
+              productForm.supplier.value = prod.supplier;
+            }
+          });
+      };
+    });
+
+    inventoryTableBody.querySelectorAll(".deleteBtn").forEach(btn => {
+      btn.onclick = e => {
+        const id = e.target.dataset.id;
+        if (confirm(`Delete product ID ${id}?`)) {
+          fetch(`/api/inventory?item_id=${encodeURIComponent(id)}`, {
+            method: "DELETE"
+          }).then(() => loadProducts());
+        }
+      };
+    });
+  }
+
+  productForm.onsubmit = e => {
+    e.preventDefault();
+    const id = productForm.item_id.value.trim();
+    if (!id) return alert("Product ID required");
+    const data = {
+      item_id: id,
+      item_name: productForm.item_name.value.trim(),
+      category: productForm.category.value.trim(),
+      quantity: parseInt(productForm.quantity.value, 10),
+      unit_price: parseFloat(productForm.unit_price.value),
+      supplier: productForm.supplier.value.trim()
+    };
+    fetch('/api/inventory', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    }).then(() => {
+      productForm.reset();
+      loadProducts();
+    });
+  };
+
+  searchBtn.onclick = () => {
+    const id = searchInput.value.trim();
+    if (!id) return alert("Please enter Product ID to search");
+    fetch('/api/inventory')
+      .then(res => res.json())
+      .then(data => {
+        const filtered = data.filter(prod => prod.item_id === id);
+        if (!filtered.length) {
+          alert("No product found with that ID");
+        } else {
+          inventoryTableBody.innerHTML = '';
+          filtered.forEach(prod => inventoryTableBody.appendChild(createRow(prod)));
+          clearSearchBtn.style.display = "inline-block";
+        }
+      });
+  };
+
+  clearSearchBtn.onclick = () => {
+    searchInput.value = "";
+    clearSearchBtn.style.display = "none";
+    loadProducts();
+  };
+
+  resetBtn.onclick = () => productForm.reset();
+
+  loadProducts();
+});
+</script>
+
+<style>
+button {
+  cursor: pointer;
+  margin-right: 5px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: none;
+  background: #2f3b8f;
+  color: white;
+}
+
+button:hover {
+  background: #1c245b;
+}
+
+.editBtn {
+  background: #6843c7;
+}
+
+.editBtn:hover {
+  background: #4a2a8a;
+}
+
+.deleteBtn {
+  background: #cf333a;
+}
+
+.deleteBtn:hover {
+  background: #a5272b;
+}
+</style>
+
+{% endblock %}

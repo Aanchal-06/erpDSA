@@ -1,31 +1,39 @@
-finance_data = {
-    "expenses": [
-        {"category": "Office Supplies", "amount": 8000},
-        {"category": "Salaries", "amount": 250000},
-        {"category": "Maintenance", "amount": 12000}
-    ]
-}
+import json
+import os
 
-import heapq
-from collections import deque
+FINANCE_DATA_FILE = 'finance_data.json'
 
-class FinanceModule:
-    def __init__(self):
-        self.payroll = {}  # emp_id → salary
-        self.expenses = []  # min-heap for quick min/max operations
-        self.transactions = deque()  # record transactions in order
+def _read_data():
+    if not os.path.exists(FINANCE_DATA_FILE):
+        with open(FINANCE_DATA_FILE, 'w') as f:
+            json.dump([], f)
+    with open(FINANCE_DATA_FILE, 'r') as f:
+        return json.load(f)
 
-    def set_salary(self, emp_id, salary):
-        self.payroll[emp_id] = salary
+def _write_data(data):
+    with open(FINANCE_DATA_FILE, 'w') as f:
+        json.dump(data, f, indent=4)
 
-    def process_salary(self, emp_id):
-        if emp_id in self.payroll:
-            amount = self.payroll[emp_id]
-            self.transactions.append((emp_id, amount))
-            heapq.heappush(self.expenses, amount)
-            print(f"Salary of ₹{amount} processed for {emp_id}.")
-        else:
-            print("Employee not found in payroll.")
+def add_transaction(txn):
+    data = _read_data()
+    data.append(txn)
+    _write_data(data)
 
-    def total_expense(self):
-        return sum(self.expenses)
+def update_transaction(txn_id, new_data):
+    data = _read_data()
+    for i, txn in enumerate(data):
+        if txn['transaction_id'] == txn_id:
+            data[i].update(new_data)
+            _write_data(data)
+            return True
+    return False
+
+def get_all():
+    return _read_data()
+
+def find_transaction(txn_id):
+    data = _read_data()
+    for txn in data:
+        if txn['transaction_id'] == txn_id:
+            return txn
+    return None

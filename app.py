@@ -1,100 +1,115 @@
+from flask import Flask, jsonify, request, render_template, redirect, url_for, session
+from functools import wraps
 from datetime import timedelta
-from flask import Flask, render_template, jsonify, request, redirect, url_for, session
 
-# Import your data modules safely
-try:
-    from modules.hr_module import hr_data
-    from modules.inventory_module import inventory_data
-    from modules.finance_module import finance_data
-except ImportError as e:
-    print("⚠️ Import error:", e)
-    hr_data = {}
-    inventory_data = {}
-    finance_data = {}
+from modules import hr_module, inventory_module, finance_module, report as report_module
 
 app = Flask(__name__)
 app.secret_key = 'supersecretkey'
-app.permanent_session_lifetime = timedelta(days=7)  # Keep session active for 7 days
+app.permanent_session_lifetime = timedelta(days=7)
 
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user' not in session:
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
 
-# ---------- LOGIN SYSTEM ----------
-@app.route('/login', methods=['GET', 'POST'])
+@app.route('/login', methods=['GET','POST'])
 def login():
+    error = None
     if request.method == 'POST':
-        username = request.form.get('username')
-        password = request.form.get('password')
-        remember = request.form.get('remember')
-
+        username = request.form['username']
+        password = request.form['password']
         if username == 'admin' and password == 'admin123':
             session['user'] = username
-            if remember == 'yes':
-                session.permanent = True
-            else:
-                session.permanent = False
             return redirect(url_for('index'))
         else:
-            return render_template('login.html', error='Invalid username or password.')
-
-    return render_template('login.html')
-
+            error = 'Invalid credentials'
+    return render_template('login.html', error=error)
 
 @app.route('/logout')
+@login_required
 def logout():
     session.pop('user', None)
     return redirect(url_for('login'))
 
-
-# ---------- PROTECTED ROUTES ----------
 @app.route('/')
+@login_required
 def index():
-    if 'user' not in session:
-        return redirect(url_for('login'))
-    return render_template('index.html')
-
+    return render_template('index.html', user=session['user'])
 
 @app.route('/hr')
-def hr_page():
-    if 'user' not in session:
-        return redirect(url_for('login'))
-    return render_template('hr.html')
+@login_required
+def hr():
+    return render_template('hr.html', user=session['user'])
 
+@app.route('/api/hr', methods=['GET','POST','PUT','DELETE'])
+@login_required
+def api_hr():
+    if request.method == 'GET':
+        return jsonify(hr_module.get_all())
+    data = request.get_json()
+    if request.method == 'POST':
+        hr_module.add_employee(data)
+        return jsonify({'status':'added'})
+    elif request.method == 'PUT':
+        if hr_module.update_employee(data['id'], data):
+            return jsonify({'status':'updated'})
+        return jsonify({'status':'not found'}), 404
+    elif request.method == 'DELETE':
+        emp_id = request.args.get('id')
+        hr_module.delete_employee(emp_id)
+        return jsonify({'status':'deleted'})
 
 @app.route('/inventory')
-def inventory_page():
-    if 'user' not in session:
-        return redirect(url_for('login'))
-    return render_template('inventory.html')
+@login_required
+def inventory():
+    return render_template('inventory.html', user=session['user'])
 
+@app.route('/api/inventory', methods=['GET','POST','PUT','DELETE'])
+@login_required
+def api_inventory():
+    if request.method == 'GET':
+        return jsonify(inventory_module.get_all())
+    data = request.get_json()
+    if request.method == 'POST':
+        inventory_module.add_product(data)
+        return jsonify({'status':'added'})
+    elif request.method == 'PUT':
+        if inventory_module.update_product(data['item_id'], data):
+            return jsonify({'status':'updated'})
+        return jsonify({'status':'not found'}), 404
+    elif request.method == 'DELETE':
+        prod_id = request.args.get('item_id')
+        inventory_module.delete_product(prod_id)
+        return jsonify({'status':'deleted'})
 
 @app.route('/finance')
-def finance_page():
-    if 'user' not in session:
-        return redirect(url_for('login'))
-    return render_template('finance.html')
+@login_required
+def finance():
+    return render_template('finance.html', user=session['user'])
 
+@app.route('/api/finance', methods=['GET','POST','PUT'])
+@login_required
+def api_finance():
+    if request.method == 'GET':
+        return jsonify(finance_module.get_all())
+    data = request.get_json()
+    if request.method == 'POST':
+        finance_module.add_transaction(data)
+        return jsonify({'status':'added'})
+    elif request.method == 'PUT':
+        if finance_module.update_transaction(data['transaction_id'], data):
+            return jsonify({'status':'updated'})
+        return jsonify({'status':'not found'}), 404
 
-# ---------- API ENDPOINTS ----------
-@app.route('/api/hr')
-def get_hr_data():
-    return jsonify(hr_data)
+@app.route('/report')
+@login_required
+def report():
+    rep = report_module.generate_report()
+    return render_template('report.html', report=rep, user=session['user'])
 
-
-@app.route('/api/inventory')
-def get_inventory_data():
-    return jsonify(inventory_data)
-
-
-@app.route('/api/finance')
-def get_finance_data():
-    if isinstance(finance_data, (list, dict)):
-        return jsonify(finance_data)
-    try:
-        return jsonify(list(finance_data))
-    except TypeError:
-        return jsonify(finance_data)
-
-
-# ---------- MAIN ----------
 if __name__ == '__main__':
-    print("🚀 Flask server running at: http://127.0.0.1:5000")
-    app.run(debug=True, port=5001)
+    app.run(debug=True)

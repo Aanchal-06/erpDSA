@@ -1,53 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ArchERP Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script defer src="{{ url_for('static', filename='script.js') }}"></script>
-</head>
-<body>
-    <div class="layout">
-
-        <!-- ===== Sidebar ===== -->
-        <aside class="sidebar">
-            <h2 class="sidebar-title">ArchERP</h2>
-            <nav>
-                <a href="/" class="active">🏠 Dashboard</a>
-                <a href="/hr">👥 Human Resources</a>
-                <a href="/inventory">📦 Inventory</a>
-                <a href="/finance">💰 Finance</a>
-            </nav>
-            <a href="/logout" class="logout-btn">🚪 Logout</a>
-        </aside>
-
-        <!-- ===== Main Content ===== -->
-        <main class="main-content">
-            <header class="topbar">
-                <h1>Welcome, {{ user }} 👋</h1>
-            </header>
-
-            <section class="dashboard">
-                <div class="card">
-                    <h2>👥 Human Resources</h2>
-                    <p>Manage employee details and performance records.</p>
-                    <a href="/hr" class="button">Open Module</a>
-                </div>
-
-                <div class="card">
-                    <h2>📦 Inventory</h2>
-                    <p>Track and manage stock, suppliers, and products.</p>
-                    <a href="/inventory" class="button">Open Module</a>
-                </div>
-
-                <div class="card">
-                    <h2>💰 Finance</h2>
-                    <p>View financial data, transactions, and reports.</p>
-                    <a href="/finance" class="button">Open Module</a>
-                </div>
-            </section>
-        </main>
-    </div>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+  <h2>Welcome to DSA ERP System</h2>
+  <p>Use the navigation on top to access modules.</p>
+  <div class="dashboard-links" style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2rem;">
+    <a href="{{ url_for('hr') }}" class="dashboard-card">Human Resources</a>
+    <a href="{{ url_for('inventory') }}" class="dashboard-card">Inventory</a>
+    <a href="{{ url_for('finance') }}" class="dashboard-card">Finance</a>
+    <a href="{{ url_for('report') }}" class="dashboard-card">Reports</a>
+  </div>
+</div>
+<style>
+.dashboard-card { background: #2f3b8f; color: white; padding: 1rem 2rem; border-radius: 8px; text-decoration: none; font-weight: bold; flex: 1 1 180px; text-align: center; transition: background-color 0.3s ease; }
+.dashboard-card:hover { background: #1c245b; }
+</style>
+{% endblock %}

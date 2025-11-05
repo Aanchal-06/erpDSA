@@ -1,43 +1,44 @@
-# modules/inventory_module.py
-# Inventory Module using a Dictionary (HashMap) for fast item lookup
+import json
+import os
 
-inventory_data = {
-    "I001": {"name": "Laptop", "category": "Electronics", "quantity": 10, "price": 55000},
-    "I002": {"name": "Office Chair", "category": "Furniture", "quantity": 25, "price": 4500},
-    "I003": {"name": "Notebook", "category": "Stationery", "quantity": 100, "price": 45},
-    "I004": {"name": "Mouse", "category": "Electronics", "quantity": 40, "price": 800},
-    "I005": {"name": "Whiteboard", "category": "Office Supplies", "quantity": 8, "price": 1200}
-}
+INVENTORY_DATA_FILE = 'inventory_data.json'
 
-class InventoryNode:
-    def __init__(self, product_id, name, qty):
-        self.product_id = product_id
-        self.name = name
-        self.qty = qty
-        self.left = self.right = None
+def _read_data():
+    if not os.path.exists(INVENTORY_DATA_FILE):
+        with open(INVENTORY_DATA_FILE, 'w') as f:
+            json.dump([], f)
+    with open(INVENTORY_DATA_FILE, 'r') as f:
+        return json.load(f)
 
-class InventoryModule:
-    def __init__(self):
-        self.root = None
+def _write_data(data):
+    with open(INVENTORY_DATA_FILE, 'w') as f:
+        json.dump(data, f, indent=4)
 
-    def insert(self, root, product_id, name, qty):
-        if root is None:
-            return InventoryNode(product_id, name, qty)
-        if product_id < root.product_id:
-            root.left = self.insert(root.left, product_id, name, qty)
-        else:
-            root.right = self.insert(root.right, product_id, name, qty)
-        return root
+def add_product(prod):
+    data = _read_data()
+    data.append(prod)
+    _write_data(data)
 
-    def add_product(self, product_id, name, qty):
-        self.root = self.insert(self.root, product_id, name, qty)
-        print(f"Product {name} added.")
+def update_product(prod_id, new_data):
+    data = _read_data()
+    for i, prod in enumerate(data):
+        if prod['item_id'] == prod_id:
+            data[i].update(new_data)
+            _write_data(data)
+            return True
+    return False
 
-    def inorder(self, root):
-        if root:
-            self.inorder(root.left)
-            print(f"{root.product_id}: {root.name} ({root.qty})")
-            self.inorder(root.right)
+def delete_product(prod_id):
+    data = _read_data()
+    data = [prod for prod in data if prod['item_id'] != prod_id]
+    _write_data(data)
 
-    def show_inventory(self):
-        self.inorder(self.root)
+def get_all():
+    return _read_data()
+
+def find_product(prod_id):
+    data = _read_data()
+    for prod in data:
+        if prod['item_id'] == prod_id:
+            return prod
+    return None

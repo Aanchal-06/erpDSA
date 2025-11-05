@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DSA ERP - Dynamics Inspired</title>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script defer src="{{ url_for('static', filename='script.js') }}"></script>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="header-left">
+        <h1 class="logo">DSA ERP</h1>
+      </div>
+      <nav class="nav-menu">
+        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+        <a href="{{ url_for('hr') }}" class="nav-link">Human Resources</a>
+        <a href="{{ url_for('inventory') }}" class="nav-link">Inventory</a>
+        <a href="{{ url_for('finance') }}" class="nav-link">Finance</a>
+        <a href="{{ url_for('report') }}" class="nav-link">Reports</a>
+      </nav>
+      <div class="header-right">
+        <span>{{ user }}</span>
+        <a href="{{ url_for('logout') }}" class="logout-button">Logout</a>
+      </div>
+    </header>
+    <main class="main-content">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+      <p>© 2025 DSA ERP, inspired by Microsoft Dynamics 365</p>
+    </footer>
+  </div>
+</body>
+</html>

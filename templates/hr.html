@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>Human Resources</h2>
-<form id="hrForm" class="data-form">
+
+<!-- HR Add/Update Form -->
+<form id="hrForm" class="data-form" style="margin-bottom:1rem;">
   <input type="text" name="id" placeholder="Employee ID" required />
   <input type="text" name="name" placeholder="Name" required />
   <input type="text" name="department" placeholder="Department" required />
@@ -13,6 +15,14 @@
   </div>
 </form>
 
+<!-- Search form -->
+<section style="margin-bottom:1rem;">
+  <input type="text" id="searchHrInput" placeholder="Search by Employee ID" style="padding:0.5rem; width: 250px;" />
+  <button id="searchHrBtn" style="background:#2f3b8f;color:white;padding:0.5rem 1rem;border-radius:8px; margin-left:0.5rem;">Search</button>
+  <button id="clearHrSearchBtn" style="background:#888;color:white;padding:0.5rem 1rem;border-radius:8px; margin-left:0.5rem; display:none;">Clear Search</button>
+</section>
+
+<!-- Table for HR Data -->
 <table id="hrTable" class="data-table">
   <thead>
     <tr>
@@ -21,4 +31,135 @@
   </thead>
   <tbody></tbody>
 </table>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const hrForm = document.getElementById("hrForm");
+  const hrTableBody = document.querySelector("#hrTable tbody");
+  const searchHrInput = document.getElementById("searchHrInput");
+  const searchHrBtn = document.getElementById("searchHrBtn");
+  const clearHrSearchBtn = document.getElementById("clearHrSearchBtn");
+
+  // Helper for table row
+  function createHrRow(emp) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${emp.id}</td>
+      <td>${emp.name}</td>
+      <td>${emp.department}</td>
+      <td>${emp.position}</td>
+      <td>${emp.salary}</td>
+      <td>
+        <button class="editBtn" data-id="${emp.id}">Edit</button>
+        <button class="deleteBtn" data-id="${emp.id}">Delete</button>
+      </td>
+    `;
+    return tr;
+  }
+
+  // Load all employees or filtered
+  function loadEmployees(filteredList = null) {
+    fetch("/api/hr")
+      .then(res => res.json())
+      .then(data => {
+        hrTableBody.innerHTML = '';
+        let list = filteredList || data;
+        if (!list || list.length === 0) {
+          hrTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No employees found.</td></tr>';
+          return;
+        }
+        list.forEach(emp => hrTableBody.appendChild(createHrRow(emp)));
+        attachRowBtnEvents();
+      });
+  }
+
+  // Attach edit/delete logic
+  function attachRowBtnEvents() {
+    hrTableBody.querySelectorAll(".editBtn").forEach(btn => {
+      btn.onclick = e => {
+        const id = e.target.dataset.id;
+        fetch(`/api/hr`)
+          .then(res => res.json())
+          .then(data => {
+            const emp = data.find(x => x.id === id);
+            if (emp) {
+              hrForm.id.value = emp.id;
+              hrForm.name.value = emp.name;
+              hrForm.department.value = emp.department;
+              hrForm.position.value = emp.position;
+              hrForm.salary.value = emp.salary;
+            }
+          });
+      };
+    });
+
+    hrTableBody.querySelectorAll(".deleteBtn").forEach(btn => {
+      btn.onclick = e => {
+        const id = e.target.dataset.id;
+        if (confirm(`Delete employee ID ${id}?`)) {
+          fetch(`/api/hr?id=${encodeURIComponent(id)}`, {
+            method: "DELETE"
+          }).then(() => loadEmployees());
+        }
+      };
+    });
+  }
+
+  // Form submit logic
+  hrForm.onsubmit = e => {
+    e.preventDefault();
+    const id = hrForm.id.value.trim();
+    if (!id) return alert("Employee ID required");
+    const data = {
+      id: id,
+      name: hrForm.name.value.trim(),
+      department: hrForm.department.value.trim(),
+      position: hrForm.position.value.trim(),
+      salary: parseFloat(hrForm.salary.value)
+    };
+    fetch('/api/hr', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    }).then(() => {
+      hrForm.reset();
+      loadEmployees();
+    });
+  };
+
+  // Handle search
+  searchHrBtn.onclick = () => {
+    const id = searchHrInput.value.trim();
+    if (!id) return alert("Please enter Employee ID to search");
+    fetch('/api/hr')
+      .then(res => res.json())
+      .then(data => {
+        const filtered = data.filter(emp => emp.id === id);
+        hrTableBody.innerHTML = '';
+        if (!filtered.length) {
+          hrTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No employee found with that ID.</td></tr>';
+        } else {
+          filtered.forEach(emp => hrTableBody.appendChild(createHrRow(emp)));
+          attachRowBtnEvents();
+        }
+        clearHrSearchBtn.style.display = "inline-block";
+      });
+  };
+
+  // Handle clear search
+  clearHrSearchBtn.onclick = () => {
+    searchHrInput.value = "";
+    clearHrSearchBtn.style.display = "none";
+    loadEmployees();
+  };
+
+  // Utility for reset button
+  window.resetForm = function (formId) {
+    document.getElementById(formId).reset();
+  };
+
+  // Initial load
+  loadEmployees();
+});
+</script>
 {% endblock %}

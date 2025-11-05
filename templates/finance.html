@@ -1,25 +1,263 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Finance Management</h2>
-<form id="financeForm" class="data-form">
-  <input type="text" name="transaction_id" placeholder="Transaction ID" required />
-  <input type="text" name="employee_id" placeholder="Employee ID" required />
-  <input type="text" name="type" placeholder="Type" required />
-  <input type="number" name="amount" placeholder="Amount" step="0.01" min="0" required />
-  <input type="text" name="month" placeholder="Month" required />
-  <input type="text" name="status" placeholder="Status" required />
-  <div class="form-buttons">
-    <button type="submit" class="btn-primary">Add Transaction</button>
-    <button type="button" onclick="resetForm('financeForm')" class="btn-secondary">Reset</button>
+
+<h2 class="module-title">Finance Management</h2>
+
+<div class="search-container">
+  <input type="text" id="searchTransactionId" class="input input-search" placeholder="Enter Transaction ID" />
+  <button id="searchBtn" class="btn btn-primary" type="button">Search</button>
+  <button id="clearSearchBtn" class="btn btn-secondary" type="button" style="display:none;">Clear</button>
+</div>
+
+<form id="financeForm" autocomplete="off" class="form-container">
+  <div class="form-row">
+    <input class="input" type="text" name="transaction_id" placeholder="Transaction ID" required />
+    <input class="input" type="text" name="employee_id" placeholder="Employee ID" required />
+    <input class="input" type="text" name="type" placeholder="Type (Bonus/Salary/etc.)" required />
+    <input class="input" type="number" name="amount" placeholder="Amount" required min="0" />
+    <input class="input" type="text" name="month" placeholder="Month" required />
+    <input class="input" type="text" name="status" placeholder="Status (Paid/Pending)" required />
+  </div>
+  <div class="form-actions">
+    <button type="submit" id="submitBtn" class="btn btn-primary btn-large">Add Transaction</button>
+    <button type="button" id="resetBtn" class="btn btn-secondary btn-large">Reset</button>
   </div>
 </form>
 
-<table id="financeTable" class="data-table">
-  <thead>
-    <tr>
-      <th>Transaction ID</th><th>Employee ID</th><th>Type</th><th>Amount</th><th>Month</th><th>Status</th>
-    </tr>
-  </thead>
-  <tbody></tbody>
-</table>
+<div class="table-responsive">
+  <table id="financeTable" class="styled-table">
+    <thead>
+      <tr>
+        <th>Transaction ID</th>
+        <th>Employee ID</th>
+        <th>Type</th>
+        <th>Amount</th>
+        <th>Month</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const financeForm = document.getElementById("financeForm");
+    const financeTableBody = document.querySelector("#financeTable tbody");
+    const resetBtn = document.getElementById("resetBtn");
+    const searchInput = document.getElementById("searchTransactionId");
+    const submitBtn = document.getElementById("submitBtn");
+    const searchBtn = document.getElementById("searchBtn");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+    let financeData = [];
+    let updateMode = false;
+
+    function loadFinanceTransactions() {
+      fetch('/api/finance')
+        .then(res => res.json())
+        .then(data => {
+          financeData = data;
+          renderTable(data);
+        })
+        .catch(() => {
+          financeTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Failed to load transactions.</td></tr>';
+        });
+    }
+
+    function renderTable(data) {
+      financeTableBody.innerHTML = '';
+      if (!data.length) {
+        financeTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No transactions found.</td></tr>';
+        return;
+      }
+      data.forEach(txn => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${txn.transaction_id}</td>
+          <td>${txn.employee_id}</td>
+          <td>${txn.type}</td>
+          <td>${txn.amount}</td>
+          <td>${txn.month}</td>
+          <td>${txn.status}</td>
+          <td>
+            <button class="edit-btn btn btn-info btn-small" data-id="${txn.transaction_id}">Edit</button>
+          </td>
+        `;
+        financeTableBody.appendChild(tr);
+      });
+      document.querySelectorAll(".edit-btn").forEach(btn => {
+        btn.onclick = () => {
+          const txnId = btn.getAttribute('data-id');
+          startEdit(txnId);
+        };
+      });
+    }
+
+    function startEdit(txnId) {
+      const txn = financeData.find(t => t.transaction_id === txnId);
+      if (!txn) return;
+      updateMode = true;
+      submitBtn.textContent = 'Update Transaction';
+      for (const [key, val] of Object.entries(txn)) {
+        if (financeForm.elements[key]) {
+          financeForm.elements[key].value = val;
+        }
+      }
+      financeForm.elements['transaction_id'].readOnly = true;
+    }
+
+    function resetForm() {
+      financeForm.reset();
+      updateMode = false;
+      submitBtn.textContent = 'Add Transaction';
+      financeForm.elements['transaction_id'].readOnly = false;
+    }
+
+    financeForm.onsubmit = (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(financeForm));
+      const url = '/api/finance';
+      const method = updateMode ? 'PUT' : 'POST';
+      fetch(url, {
+        method: method,
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      }).then(res => res.json())
+        .then(() => {
+          loadFinanceTransactions();
+          resetForm();
+        })
+        .catch(() => alert("Error saving transaction. Please try again."));
+    };
+
+    resetBtn.onclick = () => {
+      resetForm();
+    };
+
+    searchBtn.onclick = () => {
+      const val = searchInput.value.trim().toLowerCase();
+      if (!val) {
+        renderTable(financeData);
+        clearSearchBtn.style.display = "none";
+        return;
+      }
+      const filtered = financeData.filter(txn => txn.transaction_id.toLowerCase().includes(val));
+      renderTable(filtered);
+      clearSearchBtn.style.display = "inline-block";
+    };
+
+    clearSearchBtn.onclick = () => {
+      searchInput.value = "";
+      renderTable(financeData);
+      clearSearchBtn.style.display = "none";
+    };
+
+    loadFinanceTransactions();
+  });
+</script>
+
+<style>
+  .module-title {
+    color: #1e297b;
+    font-size: 2.2rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .search-container {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    max-width: 460px;
+  }
+  .form-container {
+    margin-bottom: 32px;
+  }
+  .form-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .input {
+    padding: 12px 14px;
+    font-size: 1rem;
+    border: 1.5px solid #bbc3e0;
+    border-radius: 6px;
+    background: #fdfdff;
+    flex: 1;
+    min-width: 140px;
+    transition: border-color 0.2s ease;
+  }
+  .input:focus {
+    outline: none;
+    border-color: #071c90;
+    box-shadow: 0 0 8px #435add70;
+    background: #fff;
+  }
+  .input-search {
+    flex: unset;
+    width: 260px;
+  }
+  .btn {
+    cursor: pointer;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+    border: none;
+  }
+  .btn-primary {
+    background-color: #172363;
+    color: white;
+    padding: 12px 18px;
+  }
+  .btn-primary:hover {
+    background-color: #131b68;
+  }
+  .btn-secondary {
+    background-color: #acb4c5;
+    color: white;
+    padding: 11px 18px;
+  }
+  .btn-secondary:hover {
+    background-color: #8c95a8;
+  }
+  .btn-info {
+    background-color: #172363;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    color: white;
+  }
+  .btn-info:hover {
+    background-color: #172363;
+  }
+  .btn-small {
+    padding: 6px 12px;
+  }
+  .table-responsive {
+    overflow-x: auto;
+  }
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    box-shadow: 0 3px 6px #d8dcec;
+  }
+  .styled-table th, .styled-table td {
+    padding: 12px 10px;
+    text-align: center;
+    border-bottom: 1.5px solid #dae1ec;
+    font-weight: 500;
+  }
+  .styled-table thead th {
+    background-color: #172363;
+    color: white;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .styled-table tbody tr:hover {
+    background-color: #f3f6ff;
+  }
+</style>
+
 {% endblock %}

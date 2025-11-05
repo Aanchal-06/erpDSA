@@ -1,1 +1,26 @@
-[]
+[
+    {
+        "transaction_id": "T001",
+        "employee_id": "E001",
+        "type": "Salary",
+        "amount": 52000,
+        "month": "October",
+        "status": "Paid"
+    },
+    {
+        "transaction_id": "T002",
+        "employee_id": "E002",
+        "type": "Reimbursement",
+        "amount": 1200,
+        "month": "October",
+        "status": "Processed"
+    },
+    {
+        "transaction_id": "T003",
+        "employee_id": "E109",
+        "type": "Bonus",
+        "amount": "20000",
+        "month": "October",
+        "status": "Processed"
+    }
+]

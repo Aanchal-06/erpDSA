@@ -1,91 +1,52 @@
-import json
-import os
+# hr_module.py
+HR_DATA = [
+    {'id': 'E001', 'name': 'Alice Smith', 'department': 'Finance', 'position': 'Analyst', 'salary': 50000},
+    {'id': 'E002', 'name': 'Bob Jones', 'department': 'HR', 'position': 'Manager', 'salary': 60000}
+]
 
-HR_DATA_FILE = 'hr_data.json'
-
-class HashTable:
-    def __init__(self):
-        self.size = 50
-        self.table = [[] for _ in range(self.size)]
-
-    def _hash(self, key):
-        return hash(key) % self.size
-
-    def insert(self, key, value):
-        idx = self._hash(key)
-        for i, (k, v) in enumerate(self.table[idx]):
-            if k == key:
-                self.table[idx][i] = (key, value)
-                return
-        self.table[idx].append((key, value))
-
-    def get(self, key):
-        idx = self._hash(key)
-        for k, v in self.table[idx]:
-            if k == key:
-                return v
-        return None
-
-    def delete(self, key):
-        idx = self._hash(key)
-        for i, (k, _) in enumerate(self.table[idx]):
-            if k == key:
-                self.table[idx].pop(i)
-                return True
-        return False
-
-    def get_all(self):
-        all_items = []
-        for bucket in self.table:
-            all_items.extend([v for k, v in bucket])
-        return all_items
-
-hash_map = HashTable()
-
-def _read_data():
-    if not os.path.exists(HR_DATA_FILE):
-        with open(HR_DATA_FILE, 'w') as f:
-            json.dump([], f)
-    with open(HR_DATA_FILE, 'r') as f:
-        return json.load(f)
-
-def _write_data(data_list):
-    with open(HR_DATA_FILE, 'w') as f:
-        json.dump(data_list, f, indent=4)
-
-def load_to_hash():
-    data = _read_data()
-    for emp in data:
-        hash_map.insert(emp['id'], emp)
-
-def save_from_hash():
-    all_emps = hash_map.get_all()
-    _write_data(all_emps)
-
-def add_employee(emp):
-    hash_map.insert(emp['id'], emp)
-    save_from_hash()
-
-def update_employee(emp_id, new_data):
-    existing = hash_map.get(emp_id)
-    if existing is None:
-        return False
-    existing.update(new_data)
-    hash_map.insert(emp_id, existing)
-    save_from_hash()
-    return True
-
-def delete_employee(emp_id):
-    res = hash_map.delete(emp_id)
-    if res:
-        save_from_hash()
-    return res
+def binary_search_employees(arr, emp_id):
+    left, right = 0, len(arr) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if arr[mid]['id'] == emp_id:
+            return mid
+        elif arr[mid]['id'] < emp_id:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1
 
 def get_all():
-    return hash_map.get_all()
+    return HR_DATA
 
-def find_employee(emp_id):
-    return hash_map.get(emp_id)
+def get_employee(emp_id):
+    idx = binary_search_employees(HR_DATA, emp_id)
+    if idx != -1:
+        return HR_DATA[idx]
+    return None
 
-# Load data on module import
-load_to_hash()
+def add_employee(emp):
+    idx = binary_search_employees(HR_DATA, emp['id'])
+    if idx != -1:
+        # employee already exists, update
+        HR_DATA[idx].update(emp)
+    else:
+        # insert in sorted order
+        i = 0
+        while i < len(HR_DATA) and HR_DATA[i]['id'] < emp['id']:
+            i += 1
+        HR_DATA.insert(i, emp)
+
+def update_employee(emp_id, new_data):
+    idx = binary_search_employees(HR_DATA, emp_id)
+    if idx != -1:
+        HR_DATA[idx].update(new_data)
+        return True
+    return False
+
+def delete_employee(emp_id):
+    idx = binary_search_employees(HR_DATA, emp_id)
+    if idx != -1:
+        HR_DATA.pop(idx)
+        return True
+    return False

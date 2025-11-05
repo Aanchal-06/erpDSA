@@ -1,1 +1,18 @@
-[]
+[
+    {
+        "item_id": "INV002",
+        "item_name": "laptop",
+        "category": "electronics",
+        "quantity": 45,
+        "unit_price": 700000,
+        "supplier": "del"
+    },
+    {
+        "item_id": "INV009",
+        "item_name": "Roller",
+        "category": "Paint & Coating",
+        "quantity": 33,
+        "unit_price": 234,
+        "supplier": "rahul paints"
+    }
+]
